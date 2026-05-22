@@ -1,0 +1,809 @@
+/* ===================================
+   PAGE
+=================================== */
+
+.manage-users-page{
+  width:100%;
+}
+
+/* ===================================
+   HEADER
+=================================== */
+
+.manage-users-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+
+  margin-bottom:20px;
+}
+
+.manage-users-header h1{
+  font-size:24px;
+  font-weight:700;
+  color:#111827;
+
+  margin:0 0 4px 0;
+
+  text-align:left;
+}
+
+.manage-users-header p{
+  font-size:14px;
+  color:#6b7280;
+
+  margin:0;
+}
+
+.header-buttons{
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
+/* ===================================
+   BUTTONS
+=================================== */
+
+.export-btn,
+.add-user-btn{
+  height:46px;
+
+  padding:0 18px;
+
+  border-radius:14px;
+
+  display:flex;
+  align-items:center;
+  gap:10px;
+
+  cursor:pointer;
+
+  font-size:14px;
+  font-weight:600;
+
+  transition:0.2s;
+}
+
+.export-btn{
+  border:1px solid #e5e7eb;
+  background:white;
+  color:#111827;
+}
+
+.export-btn:hover{
+  background:#f9fafb;
+}
+
+.add-user-btn{
+  border:none;
+  background:#d8a431;
+  color:white;
+}
+
+.add-user-btn:hover{
+  opacity:0.9;
+}
+
+/* ===================================
+   FILTERS
+=================================== */
+
+.manage-filters{
+  display:flex;
+  align-items:center;
+  gap:12px;
+
+  margin-bottom:18px;
+}
+
+/* SEARCH */
+
+.search-box{
+  width:260px;
+
+  height:46px;
+
+  background:white;
+
+  border:1px solid #e5e7eb;
+
+  border-radius:14px;
+
+  padding:0 14px;
+
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+.search-box input{
+  width:100%;
+
+  border:none;
+  outline:none;
+
+  background:transparent;
+
+  font-size:14px;
+}
+
+/* ===================================
+   DROPDOWN
+=================================== */
+
+.dropdown-wrapper{
+  position:relative;
+}
+
+.role-filter-btn{
+  width:180px;
+
+  height:46px;
+
+  border-radius:14px;
+
+  border:1px solid #e5e7eb;
+
+  background:white;
+
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+
+  padding:0 14px;
+
+  cursor:pointer;
+}
+
+.role-text{
+  color:#111827;
+
+  font-size:14px;
+  font-weight:500;
+}
+
+.dropdown-arrow{
+  color:#08090b;
+}
+
+.role-dropdown{
+  position:absolute;
+
+  top:54px;
+  left:0;
+
+  width:100%;
+
+  background:white;
+
+  border-radius:14px;
+
+  border:1px solid #ececec;
+
+  overflow:hidden;
+
+  box-shadow:0 10px 30px rgba(0,0,0,0.08);
+
+  z-index:1000;
+}
+
+.role-option{
+  padding:12px 14px;
+
+  font-size:14px;
+
+  cursor:pointer;
+
+  transition:0.2s;
+
+  color:#111827;
+
+  background:white;
+}
+
+.role-option:hover{
+  background:#babcbe;
+}
+
+.role-option.active{
+ 
+  color:rgb(8, 8, 8);
+}
+
+/* ===================================
+   TABLE
+=================================== */
+
+.users-table-wrapper{
+  width:100%;
+
+  background:white;
+
+  border-radius:18px;
+
+  overflow:hidden;
+
+  border:1px solid #e5e7eb;
+}
+
+.users-table{
+  width:100%;
+
+  border-collapse:collapse;
+
+  table-layout:fixed;
+}
+
+.users-table thead{
+  background:#fafafa;
+}
+
+.users-table th{
+  text-align:center;
+
+  padding:16px 10px;
+
+  font-size:13px;
+  font-weight:600;
+
+  color:#6b7280;
+}
+
+.users-table td{
+  text-align:center;
+
+  padding:18px 10px;
+
+  border-top:1px solid #f1f5f9;
+
+  font-size:14px;
+
+  color:#202020;
+
+  vertical-align:middle;
+}
+
+/* FIRST COLUMN */
+
+.users-table th:first-child,
+.users-table td:first-child{
+  text-align:left;
+
+  padding-left:28px;
+}
+
+/* COLUMN WIDTHS */
+
+.users-table th:nth-child(1),
+.users-table td:nth-child(1){
+  width:32%;
+}
+
+.users-table th:nth-child(2),
+.users-table td:nth-child(2){
+  width:16%;
+}
+
+.users-table th:nth-child(3),
+.users-table td:nth-child(3){
+  width:24%;
+}
+
+.users-table th:nth-child(4),
+.users-table td:nth-child(4){
+  width:14%;
+}
+
+.users-table th:nth-child(5),
+.users-table td:nth-child(5){
+  width:14%;
+}
+
+/* ===================================
+   USER INFO
+=================================== */
+
+.user-info h4{
+  font-size:15px;
+  font-weight:700;
+
+  color:#111827;
+
+  margin-bottom:4px;
+}
+
+.user-info p{
+  font-size:12px;
+  color:#9ca3af;
+}
+
+/* ===================================
+   BADGES
+=================================== */
+
+.student-badge,
+.faculty-badge,
+.admin-badge{
+  padding:6px 12px;
+
+  border-radius:999px;
+
+  font-size:12px;
+  font-weight:600;
+
+  text-transform:lowercase;
+}
+
+.student-badge{
+  background:#e0f2fe;
+  color:#0284c7;
+}
+
+.faculty-badge{
+  background:#fef3c7;
+  color:#d97706;
+}
+
+.admin-badge{
+  background:#ede9fe;
+  color:#7c3aed;
+}
+
+/* ===================================
+   ACTIONS
+=================================== */
+
+.action-icons{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+
+  gap:14px;
+}
+
+.edit-icon{
+  cursor:pointer;
+  color:#2563eb;
+}
+
+.delete-icon{
+  cursor:pointer;
+  color:#ef4444;
+}
+
+/* ===================================
+   MODAL
+=================================== */
+
+.modal-overlay{
+  position:fixed;
+  inset:0;
+
+  background:rgba(0,0,0,0.45);
+
+  display:flex;
+  align-items:center;
+  justify-content:center;
+
+  z-index:999;
+}
+
+.edit-modal{
+  width:420px;
+
+  background:white;
+
+  border-radius:22px;
+
+  padding:24px;
+
+  position:relative;
+}
+
+/* CLOSE */
+
+.close-modal-btn{
+  position:absolute;
+
+  top:18px;
+  right:18px;
+
+  width:42px;
+  height:42px;
+
+  border:none;
+
+  border-radius:50%;
+
+  background:#f3f4f6;
+
+  display:flex;
+  align-items:center;
+  justify-content:center;
+
+  cursor:pointer;
+
+  color:#111827;   /* THIS FIXES X ICON */
+}
+
+.edit-modal h2{
+  text-align:center;
+
+  font-size:24px;
+  font-weight:700;
+
+  color:#111827;
+
+  margin-bottom:18px;
+}
+
+/* FORM */
+
+.edit-form{
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+
+.input-group{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+
+.input-group label{
+  font-size:13px;
+  font-weight:600;
+
+  color:#374151;
+}
+
+/* INPUTS */
+
+.edit-form input,
+.edit-form select{
+  height:46px;
+
+  border:1px solid #d1d5db;
+
+  border-radius:14px;
+
+  padding:0 14px;
+
+  background:#f9fafb;
+
+  font-size:14px;
+
+  outline:none;
+}
+
+/* BUTTONS */
+
+.modal-buttons{
+  display:flex;
+  justify-content:space-between;
+
+  gap:12px;
+
+  margin-top:10px;
+}
+
+.cancel-btn{
+  width:120px;
+  height:46px;
+
+  border:none;
+
+  border-radius:14px;
+
+  background:#e5e7eb;
+
+  color:#374151;
+
+  font-size:14px;
+  font-weight:600;
+
+  cursor:pointer;
+}
+
+.save-btn{
+  width:140px;
+  height:46px;
+
+  border:none;
+
+  border-radius:14px;
+
+  background:#d8a431;
+
+  color:white;
+
+  font-size:14px;
+  font-weight:600;
+
+  cursor:pointer;
+}
+/* ===================================
+   CREATE USER MODAL
+=================================== */
+/* ===================================
+   CREATE USER MODAL
+=================================== */
+
+.create-user-modal{
+  width:380px;
+
+  background:white;
+
+  border-radius:18px;
+
+  padding:20px;
+
+  position:relative;
+
+  animation:popup 0.2s ease;
+}
+
+@keyframes popup{
+
+  from{
+    transform:scale(0.95);
+    opacity:0;
+  }
+
+  to{
+    transform:scale(1);
+    opacity:1;
+  }
+
+}
+
+.create-user-modal h2{
+  font-size:18px;
+  font-weight:700;
+
+  color:#111827;
+
+  margin-bottom:18px;
+
+  text-align:left;
+}
+
+/* ===================================
+   CLOSE BUTTON
+=================================== */
+
+.close-modal-btn{
+  position:absolute;
+
+  top:14px;
+  right:14px;
+
+  width:30px;
+  height:30px;
+
+  border:none;
+
+  border-radius:50%;
+
+  background:#f3f4f6;
+
+  color:#111827;
+
+  display:flex;
+  align-items:center;
+  justify-content:center;
+
+  cursor:pointer;
+
+  font-size:16px;
+}
+
+/* ===================================
+   FORM
+=================================== */
+
+.create-user-form{
+  display:flex;
+  flex-direction:column;
+
+  gap:12px;
+}
+
+.input-group{
+  display:flex;
+  flex-direction:column;
+
+  gap:5px;
+}
+
+.input-group label{
+  font-size:13px;
+  font-weight:600;
+
+  color:#374151;
+}
+
+/* ===================================
+   DOUBLE INPUTS
+=================================== */
+
+.double-inputs{
+  display:flex;
+
+  gap:10px;
+}
+
+.double-inputs .input-group{
+  flex:1;
+}
+
+/* ===================================
+   INPUTS
+=================================== */
+
+.create-user-form input,
+.create-user-form select{
+  width:100%;
+
+  height:40px;
+
+  border:1px solid #d1d5db;
+
+  border-radius:10px;
+
+  padding:0 12px;
+
+  background:white;
+
+  font-size:13px;
+
+  color:#111827;
+
+  outline:none;
+
+  transition:0.2s;
+}
+
+.create-user-form input:focus,
+.create-user-form select:focus{
+  border-color:#d8a431;
+
+  box-shadow:none;
+}
+
+.create-user-form input::placeholder{
+  color:#9ca3af;
+}
+
+/* PASSWORD */
+
+.create-user-form input[type="password"]{
+  background:white !important;
+
+  color:#111827 !important;
+}
+
+/* SELECT */
+
+.create-user-form select{
+  cursor:pointer;
+
+  appearance:none;
+}
+
+/* ===================================
+   BUTTON
+=================================== */
+
+.create-user-submit-btn{
+  width:100%;
+
+  height:42px;
+
+  border:none;
+
+  border-radius:10px;
+
+  background:#d8a431;
+
+  color:white;
+
+  font-size:14px;
+  font-weight:600;
+
+  cursor:pointer;
+
+  margin-top:4px;
+
+  transition:0.2s;
+}
+
+.create-user-submit-btn:hover{
+  background:#c8921f;
+}
+/* PASSWORD AUTOFILL REMOVE */
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active{
+  -webkit-box-shadow: 0 0 0 30px white inset !important;
+
+  -webkit-text-fill-color:#111827 !important;
+
+  transition: background-color 5000s ease-in-out 0s;
+}
+/* ROLE + DEPARTMENT SIDE BY SIDE */
+
+.double-inputs{
+  display:flex;
+  gap:12px;
+}
+
+.double-inputs .input-group{
+  flex:1;
+}
+/* ===================================
+   SELECT WITH GOLD ARROW
+=================================== */
+
+.create-user-form select{
+  width:100%;
+
+  height:40px;
+
+  border:1px solid #d1d5db;
+
+  border-radius:10px;
+
+  padding:0 40px 0 12px;
+
+  background-color:white;
+
+  font-size:13px;
+
+  font-weight:500;
+
+  color:#111827;
+
+  outline:none;
+
+  cursor:pointer;
+
+  appearance:none;
+
+  -webkit-appearance:none;
+  -moz-appearance:none;
+
+  transition:0.2s;
+
+  /* GOLD ARROW */
+
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23d8a431' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+  background-repeat:no-repeat;
+
+  background-position:right 12px center;
+
+  background-size:16px;
+}
+
+/* FOCUS */
+
+.create-user-form select:focus{
+  border-color:#d8a431;
+
+  box-shadow:0 0 0 3px rgba(216,164,49,0.15);
+}
+
+/* DROPDOWN OPTIONS */
+
+.create-user-form select option{
+  color:#111827;
+
+  background:white;
+
+  font-size:14px;
+}
