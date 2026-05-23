@@ -1,7 +1,5 @@
 import React, { useState } from "react";
-
 import "./SubmitProject.css";
-
 import {
   LayoutDashboard,
   Upload,
@@ -13,25 +11,29 @@ import {
   ChevronDown,
   Eye,
   RotateCcw,
-  X
+  X,
+  Pencil
 } from "lucide-react";
-
 import { useNavigate } from "react-router-dom";
-
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 
 export default function SubmitProject() {
-
   const navigate = useNavigate();
 
   const [activeTab, setActiveTab] = useState("new");
   const [viewModal, setViewModal] = useState(false);
   const [selectedProject, setSelectedProject] = useState(null);
+
+  // Mode: "new" | "edit" | "resubmit"
+  const [formMode, setFormMode] = useState("new");
+  const [editingProject, setEditingProject] = useState(null);
+
   const [projectTitle, setProjectTitle] = useState("");
   const [subject, setSubject] = useState("");
   const [abstract, setAbstract] = useState("");
   const [technology, setTechnology] = useState("");
+  const [selectedFaculty, setSelectedFaculty] = useState("");
   const [file, setFile] = useState(null);
   const [errors, setErrors] = useState({});
 
@@ -41,6 +43,8 @@ export default function SubmitProject() {
       title: "AI-Based Attendance System",
       subject: "Machine Learning",
       technology: "Python, TensorFlow",
+      abstract: "An AI-powered system for automated attendance tracking using facial recognition.",
+      faculty: "Dr. Arul",
       fileName: "AGILE.pdf",
       fileURL: "/AGILE.pdf",
       date: "Feb 20, 2026",
@@ -51,6 +55,8 @@ export default function SubmitProject() {
       title: "E-Commerce Platform",
       subject: "Web Development",
       technology: "React, Node.js",
+      abstract: "A full-stack e-commerce platform with payment integration.",
+      faculty: "Dr. Priya",
       fileName: "MOVIEBOOKING.pdf",
       fileURL: "/MOVIEBOOKING.pdf",
       date: "Feb 22, 2026",
@@ -61,6 +67,8 @@ export default function SubmitProject() {
       title: "Blockchain Voting",
       subject: "Blockchain",
       technology: "Solidity, Ethereum",
+      abstract: "Secure blockchain based voting system using Ethereum smart contracts.",
+      faculty: "Dr. Arul",
       fileName: "ProjectHub.pdf",
       fileURL: "/ProjectHub.pdf",
       date: "Feb 18, 2026",
@@ -69,8 +77,20 @@ export default function SubmitProject() {
   ];
 
   const [submissions, setSubmissions] = useState(defaultSubmissions);
+  const facultyList = ["Dr. Arul", "Dr. Priya"];
 
-  /* EXPORT PDF */
+  const resetForm = () => {
+    setProjectTitle("");
+    setSubject("");
+    setAbstract("");
+    setTechnology("");
+    setSelectedFaculty("");
+    setFile(null);
+    setErrors({});
+    setEditingProject(null);
+    setFormMode("new");
+  };
+
   const handleExportPDF = () => {
     const doc = new jsPDF();
     doc.setFontSize(20);
@@ -83,13 +103,11 @@ export default function SubmitProject() {
     doc.save("SubmissionHistory.pdf");
   };
 
-  /* VIEW PROJECT */
   const handleViewProject = (project) => {
     setSelectedProject(project);
     setViewModal(true);
   };
 
-  /* DOWNLOAD FEEDBACK */
   const handleDownloadFeedback = (project) => {
     const doc = new jsPDF();
     doc.setFontSize(20);
@@ -104,43 +122,87 @@ export default function SubmitProject() {
     doc.save(`${project.title}_Feedback.pdf`);
   };
 
-  /* SUBMIT */
+  /* EDIT — New Submission tab, pre-filled, blue banner */
+  const handleOpenEdit = (item) => {
+    setEditingProject(item);
+    setProjectTitle(item.title);
+    setSubject(item.subject);
+    setAbstract(item.abstract || "");
+    setTechnology(item.technology);
+    setSelectedFaculty(item.faculty || "");
+    setFile(null);
+    setErrors({});
+    setFormMode("edit");
+    setActiveTab("new");
+  };
+
+  /* RESUBMIT — New Submission tab, pre-filled, yellow banner */
+  const handleResubmit = (item) => {
+    setEditingProject(item);
+    setProjectTitle(item.title);
+    setSubject(item.subject);
+    setAbstract(item.abstract || "");
+    setTechnology(item.technology);
+    setSelectedFaculty(item.faculty || "");
+    setFile(null);
+    setErrors({});
+    setFormMode("resubmit");
+    // Mark original as resubmitted
+    setSubmissions((prev) =>
+      prev.map((s) => (s.id === item.id ? { ...s, status: "resubmitted" } : s))
+    );
+    setActiveTab("new");
+  };
+
   const handleSubmit = () => {
-    if (!projectTitle || !subject || !abstract || !technology || !file) {
+    if (!projectTitle || !subject || !abstract || !technology || !selectedFaculty) {
       setErrors({ message: "All fields are required" });
       return;
     }
-    const newSubmission = {
-      id: Date.now(),
-      title: projectTitle,
-      subject: subject,
-      abstract: abstract,
-      technology: technology,
-      fileName: file.name,
-      fileURL: URL.createObjectURL(file),
-      date: new Date().toLocaleDateString("en-US", {
-        month: "short", day: "numeric", year: "numeric"
-      }),
-      status: "pending"
-    };
-    setSubmissions([...submissions, newSubmission]);
-    setProjectTitle("");
-    setSubject("");
-    setAbstract("");
-    setTechnology("");
-    setFile(null);
+    if (formMode !== "edit" && !file) {
+      setErrors({ message: "All fields are required" });
+      return;
+    }
+
+    if (formMode === "edit" && editingProject) {
+      setSubmissions((prev) =>
+        prev.map((s) =>
+          s.id === editingProject.id
+            ? {
+                ...s,
+                title: projectTitle,
+                subject,
+                abstract,
+                technology,
+                faculty: selectedFaculty,
+                ...(file && { fileName: file.name, fileURL: URL.createObjectURL(file) })
+              }
+            : s
+        )
+      );
+    } else {
+      const newSubmission = {
+        id: Date.now(),
+        title: projectTitle,
+        subject,
+        abstract,
+        technology,
+        faculty: selectedFaculty,
+        fileName: file.name,
+        fileURL: URL.createObjectURL(file),
+        date: new Date().toLocaleDateString("en-US", {
+          month: "short", day: "numeric", year: "numeric"
+        }),
+        status: "pending"
+      };
+      setSubmissions((prev) => [...prev, newSubmission]);
+    }
+
+    resetForm();
     setActiveTab("history");
   };
 
-  /* ✅ RESUBMIT - status pending-ஆக மாற்றும் */
-  const handleResubmit = (id) => {
-    setSubmissions(submissions.map((item) =>
-      item.id === id ? { ...item, status: "pending" } : item
-    ));
-  };
-
   return (
-
     <div className="submit-page">
 
       {/* SIDEBAR */}
@@ -150,31 +212,24 @@ export default function SubmitProject() {
             <div className="logo-box">🎓</div>
             <h2>ProjectHub+</h2>
           </div>
-
           <div className="menu">
             <div className="menu-item" onClick={() => navigate("/dashboard")}>
-              <LayoutDashboard size={20} />
-              <span>Dashboard</span>
+              <LayoutDashboard size={20} /><span>Dashboard</span>
             </div>
             <div className="menu-item active" onClick={() => navigate("/submit-projects")}>
-              <Upload size={20} />
-              <span>Submit Project</span>
+              <Upload size={20} /><span>Submit Project</span>
             </div>
             <div className="menu-item" onClick={() => navigate("/certificates")}>
-              <Award size={20} />
-              <span>Certificates</span>
+              <Award size={20} /><span>Certificates</span>
             </div>
             <div className="menu-item" onClick={() => navigate("/profile")}>
-              <User size={20} />
-              <span>Profile</span>
+              <User size={20} /><span>Profile</span>
             </div>
             <div className="menu-item" onClick={() => navigate("/notifications")}>
-              <Bell size={20} />
-              <span>Notifications</span>
+              <Bell size={20} /><span>Notifications</span>
             </div>
           </div>
         </div>
-
         <div className="user-section">
           <div className="user">
             <div className="avatar">R</div>
@@ -184,8 +239,7 @@ export default function SubmitProject() {
             </div>
           </div>
           <div className="logout" onClick={() => navigate("/")}>
-            <LogOut size={18} />
-            <span>Sign Out</span>
+            <LogOut size={18} /><span>Sign Out</span>
           </div>
         </div>
       </div>
@@ -193,27 +247,27 @@ export default function SubmitProject() {
       {/* MAIN */}
       <div className="submit-main">
 
-        {/* HEADER */}
         <div className="top-header">
           <div>
             <h1>Submit Project</h1>
             <p>Upload and manage your project submissions.</p>
           </div>
-          {activeTab === "history" && (
-            <button className="export-btn" onClick={handleExportPDF}>
-              <Download size={18} />
-              Export All
-            </button>
-          )}
         </div>
 
         {/* TABS */}
         <div className="tabs">
           <button
             className={`tab ${activeTab === "new" ? "active" : ""}`}
-            onClick={() => setActiveTab("new")}
+            onClick={() => {
+              setActiveTab("new");
+              if (formMode === "new") resetForm();
+            }}
           >
-            New Submission
+            {formMode === "edit" && activeTab === "new"
+              ? "Edit Project"
+              : formMode === "resubmit" && activeTab === "new"
+              ? "Resubmit Project"
+              : "New Submission"}
           </button>
           <button
             className={`tab ${activeTab === "history" ? "active" : ""}`}
@@ -223,9 +277,31 @@ export default function SubmitProject() {
           </button>
         </div>
 
-        {/* NEW FORM */}
+        {/* FORM */}
         {activeTab === "new" && (
           <div className="form-card">
+
+            {/* Edit banner — blue */}
+            {formMode === "edit" && editingProject && (
+              <div style={{
+                background: "#eff6ff", border: "1px solid #bfdbfe",
+                borderRadius: "8px", padding: "10px 16px",
+                marginBottom: "16px", fontSize: "14px", color: "#1d4ed8"
+              }}>
+                ✏️ Editing: <strong>{editingProject.title}</strong> — Update the fields below and save.
+              </div>
+            )}
+
+            {/* Resubmit banner — yellow */}
+            {formMode === "resubmit" && editingProject && (
+              <div style={{
+                background: "#fff8e1", border: "1px solid #f0c040",
+                borderRadius: "8px", padding: "10px 16px",
+                marginBottom: "16px", fontSize: "14px", color: "#7a5800"
+              }}>
+                🔄 Resubmitting: <strong>{editingProject.title}</strong> — Edit your details and upload a new file.
+              </div>
+            )}
 
             <div className="form-row">
               <div className="form-group">
@@ -245,6 +321,7 @@ export default function SubmitProject() {
                     <option value="Machine Learning">Machine Learning</option>
                     <option value="Web Development">Web Development</option>
                     <option value="Blockchain">Blockchain</option>
+                    <option value="IoT">IoT</option>
                   </select>
                   <ChevronDown size={18} />
                 </div>
@@ -260,20 +337,34 @@ export default function SubmitProject() {
               ></textarea>
             </div>
 
-            <div className="form-group">
-              <label>Technology Used *</label>
-              <input
-                type="text"
-                placeholder="React, Python"
-                value={technology}
-                onChange={(e) => setTechnology(e.target.value)}
-              />
+            <div className="form-row">
+              <div className="form-group">
+                <label>Technology Used *</label>
+                <input
+                  type="text"
+                  placeholder="React, Python"
+                  value={technology}
+                  onChange={(e) => setTechnology(e.target.value)}
+                />
+              </div>
+              <div className="form-group">
+                <label>Select Faculty *</label>
+                <div className="select-box">
+                  <select value={selectedFaculty} onChange={(e) => setSelectedFaculty(e.target.value)}>
+                    <option value="">Select Faculty</option>
+                    {facultyList.map((f) => (
+                      <option key={f} value={f}>{f}</option>
+                    ))}
+                  </select>
+                  <ChevronDown size={18} />
+                </div>
+              </div>
             </div>
 
             <div className="form-group">
-              <label>Upload Files</label>
-
-              {/* ✅ upload-box center-ஆக */}
+              <label>
+                Upload Files {formMode === "edit" ? "(optional — leave empty to keep existing)" : "*"}
+              </label>
               <label htmlFor="fileUpload" className="upload-box">
                 <input
                   type="file"
@@ -285,8 +376,12 @@ export default function SubmitProject() {
                 <p className="upload-text">Click to upload your files</p>
                 <span className="upload-subtext">PDF / ZIP / DOC</span>
                 {file && <div className="selected-file">{file.name}</div>}
+                {!file && formMode === "edit" && editingProject?.fileName && (
+                  <div className="selected-file" style={{ color: "#6b7280" }}>
+                    Current: {editingProject.fileName}
+                  </div>
+                )}
               </label>
-
             </div>
 
             {errors.message && (
@@ -294,9 +389,14 @@ export default function SubmitProject() {
             )}
 
             <div className="submit-actions">
-              <button className="cancel-btn">Cancel</button>
+              <button
+                className="cancel-btn"
+                onClick={() => { resetForm(); setActiveTab("history"); }}
+              >
+                Cancel
+              </button>
               <button className="submit-btn" onClick={handleSubmit}>
-                Submit Project
+                {formMode === "edit" ? "Save Changes" : formMode === "resubmit" ? "Resubmit Project" : "Submit Project"}
               </button>
             </div>
 
@@ -308,11 +408,8 @@ export default function SubmitProject() {
           <div className="history-list">
             {submissions.map((item) => (
               <div className="history-card" key={item.id}>
-
                 <div className="history-left">
-                  <div className="history-icon">
-                    <Upload size={24} />
-                  </div>
+                  <div className="history-icon"><Upload size={24} /></div>
                   <div>
                     <h3>{item.title}</h3>
                     <p>{item.subject} · {item.technology} · v1</p>
@@ -321,9 +418,10 @@ export default function SubmitProject() {
                     )}
                   </div>
                 </div>
-
                 <div className="history-right">
-                  <span className={`status ${item.status}`}>{item.status}</span>
+                  <span className={`status ${item.status === "resubmitted" ? "pending" : item.status}`}>
+                    {item.status === "resubmitted" ? "pending" : item.status}
+                  </span>
                   <span className="date">{item.date}</span>
 
                   <button className="icon-btn" onClick={() => handleViewProject(item)}>
@@ -334,18 +432,19 @@ export default function SubmitProject() {
                     <Download size={20} />
                   </a>
 
-                  {/* ✅ Resubmit - pending-ஆக மாற்றும் */}
+                  {(item.status === "pending" || item.status === "resubmitted") && (
+                    <button className="icon-btn" onClick={() => handleOpenEdit(item)} title="Edit Project">
+                      <Pencil size={20} />
+                    </button>
+                  )}
+
                   {item.status === "rejected" && (
-                    <button
-                      className="resubmit-btn"
-                      onClick={() => handleResubmit(item.id)}
-                    >
+                    <button className="resubmit-btn" onClick={() => handleResubmit(item)}>
                       <RotateCcw size={18} />
                       Resubmit
                     </button>
                   )}
                 </div>
-
               </div>
             ))}
           </div>
@@ -365,12 +464,15 @@ export default function SubmitProject() {
                 <p><strong>Tech:</strong> {selectedProject.technology}</p>
                 <p><strong>Version:</strong> v1</p>
                 <p>
-                  <strong>Status:</strong>
-                  <span className={`status ${selectedProject.status}`}>
-                    {selectedProject.status}
+                  <strong>Status:</strong>{" "}
+                  <span className={`status ${selectedProject.status === "resubmitted" ? "pending" : selectedProject.status}`}>
+                    {selectedProject.status === "resubmitted" ? "pending" : selectedProject.status}
                   </span>
                 </p>
                 <p><strong>Date:</strong> {selectedProject.date}</p>
+                {selectedProject.faculty && (
+                  <p><strong>Faculty:</strong> {selectedProject.faculty}</p>
+                )}
               </div>
               {selectedProject.status === "approved" && (
                 <h3 className="grade-view">Grade: A+</h3>
@@ -378,7 +480,7 @@ export default function SubmitProject() {
               <div className="view-section">
                 <h4>Abstract</h4>
                 <div className="view-box">
-                  An AI-powered system for automated attendance tracking using facial recognition.
+                  {selectedProject.abstract || "An AI-powered system for automated attendance tracking using facial recognition."}
                 </div>
               </div>
               <div className="view-section">
@@ -387,10 +489,7 @@ export default function SubmitProject() {
                   Excellent work. Model accuracy is impressive.
                 </div>
               </div>
-              <button
-                className="download-feedback-btn"
-                onClick={() => handleDownloadFeedback(selectedProject)}
-              >
+              <button className="download-feedback-btn" onClick={() => handleDownloadFeedback(selectedProject)}>
                 <Download size={18} />
                 Download Feedback
               </button>
@@ -399,8 +498,6 @@ export default function SubmitProject() {
         )}
 
       </div>
-
     </div>
-
   );
 }
